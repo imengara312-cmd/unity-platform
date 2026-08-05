@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace Personnel - Plateforme Unity</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* ANIMATED GRADIENT MESH */
+        @keyframes gradient {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            opacity: 0.8;
+            z-index: 0;
+        }
+        
+        /* FLOATING ORBS */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.6), transparent);
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+        
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(240, 147, 251, 0.6), transparent);
+            bottom: -150px;
+            right: -150px;
+            animation-delay: 7s;
+        }
+        
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(245, 87, 108, 0.6), transparent);
+            top: 50%;
+            left: 50%;
+            animation-delay: 3s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(50px, -50px) scale(1.1);
+            }
+            66% {
+                transform: translate(-50px, 50px) scale(0.9);
+            }
+        }
+        
+        /* NAVIGATION */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .navbar a {
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .navbar a:hover {
+            transform: translateY(-2px);
+            text-shadow: 0 4px 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        .navbar .logo {
+            font-size: 1.5rem;
+        }
+        
+        /* CONTAINER */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* ROLE SELECTOR */
+        .role-selector {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .role-selector h1 {
+            color: white;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            letter-spacing: -0.02em;
+        }
+        
+        .role-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .role-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 2.5rem 2rem;
+            border-radius: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .role-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.3), transparent 30%);
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        @keyframes rotate {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .role-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .role-btn:hover {
+            transform: translateY(-15px) scale(1.05);
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .role-btn.active {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: scale(1.05);
+        }
+        
+        .role-btn-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.3));
+            transition: transform 0.4s ease;
+            display: inline-block;
+        }
+        
+        .role-btn:hover .role-btn-icon {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        .role-btn-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 0 0.5rem 0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .role-btn p {
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+        }
+        
+        /* INTERFACES */
+        .interface {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .interface.active {
+            display: block;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* INTERFACE CONTAINER */
+        .interface-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .interface-container h2 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+        
+        /* AI FILTER SECTION */
+        .ai-filter-section {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #2563eb;
+        }
+        
+        .ai-badge-inline {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .robot-icon {
+            font-size: 1.5rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .filter-item label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+        
+        .filter-item select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-item select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        /* NEEDS GRID */
+        .needs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        /* NEED CARD */
+        .need-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.8rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .need-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.05), transparent);
+            transition: left 0.6s;
+        }
+        
+        .need-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            border-color: #10b981;
+        }
+        
+        .need-card:hover::before {
+            left: 100%;
+        }
+        
+        .need-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.2rem;
+        }
+        
+        .need-profile {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .profile-info h4 {
+            margin: 0 0 0.3rem 0;
+            color: #1f2937;
+            font-size: 1.1rem;
+        }
+        
+        .profile-info p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+        
+        .urgency-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+        
+        .urgency-badge.critical {
+            background: #ef4444;
+            color: white;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .urgency-badge.high {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .urgency-badge.medium {
+            background: #10b981;
+            color: white;
+        }
+        
+        /* AI MATCH SCORE */
+        .ai-match-score {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.2rem;
+        }
+        
+        .match-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+        
+        .match-bar {
+            background: #d1d5db;
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.3rem;
+        }
+        
+        .match-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            animation: fillBar 1.5s ease-out;
+        }
+        
+        @keyframes fillBar {
+            from { width: 0; }
+        }
+        
+        .match-percentage {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+        
+        /* NEED DETAILS */
+        .need-category {
+            display: inline-block;
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .need-description {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 1.2rem;
+            font-size: 0.95rem;
+        }
+        
+        .need-details {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+        }
+        
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .detail-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+        
+        .detail-value {
+            font-weight: 700;
+            color: #1f2937;
+        }
+        
+        .detail-value.remaining {
+            color: #ef4444;
+            font-size: 1.1rem;
+        }
+        
+        /* PROGRESS BAR */
+        .progress-bar-container {
+            margin-bottom: 1rem;
+        }
+        
+        .progress-bar {
+            background: #e5e7eb;
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            animation: fillProgress 1.5s ease-out;
+        }
+        
+        @keyframes fillProgress {
+            from { width: 0; }
+        }
+        
+        /* NEED META */
+        .need-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        
+        /* HELP BUTTON */
+        .btn-help {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-help:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.5);
+        }
+        
+        /* DONATION MODAL */
+        .donation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .donation-modal.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #1f2937;
+            font-size: 1.8rem;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #6b7280;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-close:hover {
+            color: #ef4444;
+        }
+        
+        @media (max-width: 768px) {
+            .needs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .donation-option,
+        .help-option {
+            padding: 2rem;
+            border: 3px solid #e5e7eb;
+            border-radius: 16px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .donation-option::before,
+        .help-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .donation-option:hover::before,
+        .help-option:hover::before {
+            left: 100%;
+        }
+        
+        .donation-option:hover,
+        .help-option:hover {
+            transform: translateY(-8px) scale(1.05);
+            border-color: #10b981;
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.3);
+        }
+        
+        .donation-option.selected,
+        .help-option.selected {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+        
+        .donation-option-icon,
+        .help-option-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        
+        .donation-option:hover .donation-option-icon,
+        .help-option:hover .help-option-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+        
+        .donation-option h4,
+        .help-option h4 {
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+            font-size: 1.2rem;
+        }
+        
+        /* FORMS */
+        .conditional-form {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        .conditional-form.active {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            padding: 1.2rem;
+            border-radius: 12px;
+            border-left: 4px solid #2563eb;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.1);
+        }
+        
+        .info-box p {
+            margin: 0;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            color: #1f2937;
+            font-size: 1rem;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-group small {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.3rem;
+            display: block;
+        }
+        
+        /* SUBMIT BUTTON */
+        .btn-submit {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-submit:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.6);
+        }
+        
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+        
+        /* SUCCESS STATE */
+        .btn-submit.success {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+        
+        /* SECURITY BADGES */
+        .security-badges {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            border: 2px solid #10b981;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #065f46;
+        }
+        
+        .badge-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* BENEFICIARY INFO */
+        .beneficiary-info {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #2563eb;
+        }
+        
+        .beneficiary-info h4 {
+            margin: 0 0 1rem 0;
+            color: #1f2937;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            color: #1f2937;
+            font-weight: 600;
+        }
+        
+        .rib-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .rib-secure {
+            letter-spacing: 2px;
+            color: #6b7280;
+        }
+        
+        .rib-last {
+            font-family: monospace;
+            color: #1f2937;
+            font-weight: 700;
+        }
+        
+        .btn-reveal-rib {
+            background: #eff6ff;
+            border: 1px solid #2563eb;
+            color: #1e40af;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-reveal-rib:hover {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .security-note {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background: #fef3c7;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #92400e;
+        }
+        
+        .lock-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* PAYMENT METHODS */
+        .payment-section {
+            margin-bottom: 2rem;
+        }
+        
+        .payment-section h4 {
+            margin: 0 0 1rem 0;
+            color: #1f2937;
+        }
+        
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+        
+        .payment-method {
+            background: white;
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .payment-method:hover {
+            border-color: #10b981;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+        
+        .payment-method.selected {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        }
+        
+        .method-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .method-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .method-check {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #10b981;
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .payment-method.selected .method-check {
+            display: flex;
+        }
+        
+        /* PAYMENT FORM */
+        .payment-form {
+            margin-top: 2rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .form-hint {
+            display: block;
+            margin-top: 0.3rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        
+        .card-icons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        /* SECURITY CONFIRMATION */
+        .security-confirmation {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #eff6ff;
+            border-radius: 10px;
+            border-left: 4px solid #2563eb;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: start;
+            gap: 0.8rem;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .checkbox-container input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .checkmark {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #2563eb;
+            border-radius: 6px;
+            background: white;
+            flex-shrink: 0;
+            position: relative;
+        }
+        
+        .checkbox-container input:checked ~ .checkmark {
+            background: #2563eb;
+        }
+        
+        .checkbox-container input:checked ~ .checkmark::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-weight: 700;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .checkbox-label {
+            font-size: 0.9rem;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+        
+        /* SECURE BUTTON */
+        .btn-secure {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            font-size: 1.1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-secure::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-secure:hover::before {
+            left: 100%;
+        }
+        
+        .btn-icon {
+            font-size: 1.3rem;
+        }
+        
+        /* SECURITY FOOTER */
+        .security-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px dashed #e5e7eb;
+            text-align: center;
+        }
+        
+        .security-footer p {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin: 0.4rem 0;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .role-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .donation-type,
+            .help-type {
+                grid-template-columns: 1fr;
+            }
+            
+            .interface-container {
+                padding: 1.5rem;
+            }
+            
+            .role-selector h1 {
+                font-size: 2rem;
+            }
+            
+            .payment-methods {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .security-badges {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- FLOATING ORBS -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">🤝 Plateforme Unity</a>
+        <a href="index.html">← Retour</a>
+    </nav>
+    
+    <div class="container">
+        
+        <!-- ROLE SELECTION -->
+        <div class="role-selector">
+            <h1>👤 Espace Personnel</h1>
+            <div class="role-buttons">
+                <div class="role-btn" onclick="showInterface('donor')">
+                    <div class="role-btn-icon">💝</div>
+                    <h3 class="role-btn-title">Je Donne</h3>
+                    <p>Aider quelqu'un dans le besoin</p>
+                </div>
+                
+                <div class="role-btn" onclick="showInterface('requester')">
+                    <div class="role-btn-icon">🆘</div>
+                    <h3 class="role-btn-title">J'ai Besoin</h3>
+                    <p>Demander de l'aide</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DONOR INTERFACE -->
+        <div id="donor-interface" class="interface">
+            <div class="interface-container">
+                <h2>💝 Faire un Don</h2>
+                <p style="color: #6b7280; margin-bottom: 2rem;">
+                    Découvrez les personnes qui ont besoin d'aide - Organisé par notre IA
+                </p>
+                
+                <!-- AI FILTER SECTION -->
+                <div class="ai-filter-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+                        <div class="ai-badge-inline">
+                            <span class="robot-icon">🤖</span>
+                            <span>Besoins organisés par IA - Mis à jour en temps réel</span>
+                        </div>
+                        <a href="stats.html" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.2rem; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius: 20px; color: white; text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);">
+                            <span>📊</span>
+                            <span>Impact & Stats</span>
+                        </a>
+                    </div>
+                    
+                    <div class="filters-grid">
+                        <div class="filter-item">
+                            <label>Type d'aide</label>
+                            <select id="filter-type" onchange="filterNeeds()">
+                                <option value="all">Tous les types</option>
+                                <option value="medical">🏥 Médical</option>
+                                <option value="education">📚 Éducation</option>
+                                <option value="logement">🏠 Logement</option>
+                                <option value="nourriture">🍽️ Nourriture</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-item">
+                            <label>Région</label>
+                            <select id="filter-region" onchange="filterNeeds()">
+                                <option value="all">Toutes régions</option>
+                                <option value="tunis">Tunis</option>
+                                <option value="sfax">Sfax</option>
+                                <option value="sousse">Sousse</option>
+                                <option value="ariana">Ariana</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-item">
+                            <label>Urgence</label>
+                            <select id="filter-urgency" onchange="filterNeeds()">
+                                <option value="all">Toutes urgences</option>
+                                <option value="critical">🔴 Critique</option>
+                                <option value="high">🟠 Élevée</option>
+                                <option value="medium">🟡 Moyenne</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- NEEDS CARDS GRID -->
+                <div class="needs-grid" id="needs-grid">
+                    
+                    <!-- NEED CARD 1 -->
+                    <div class="need-card" data-type="medical" data-region="tunis" data-urgency="critical">
+                        <div class="need-header">
+                            <div class="need-profile">
+                                <div class="profile-avatar">👨‍👩‍👧</div>
+                                <div class="profile-info">
+                                    <h4>Famille Ben Ahmed</h4>
+                                    <p>📍 Tunis, El Omrane</p>
+                                </div>
+                            </div>
+                            <div class="urgency-badge critical">URGENT</div>
+                        </div>
+                        
+                        <div class="ai-match-score">
+                            <span class="match-label">🤖 Score de matching IA:</span>
+                            <div class="match-bar">
+                                <div class="match-fill" style="width: 95%"></div>
+                            </div>
+                            <span class="match-percentage">95%</span>
+                        </div>
+                        
+                        <div class="need-category">🏥 Frais médicaux</div>
+                        
+                        <p class="need-description">
+                            Opération chirurgicale urgente pour leur fille de 8 ans. Sans assurance maladie. 
+                            La famille ne peut pas payer les frais hospitaliers.
+                        </p>
+                        
+                        <div class="need-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Montant nécessaire:</span>
+                                <span class="detail-value">2,500 TND</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Déjà collecté:</span>
+                                <span class="detail-value">1,200 TND (48%)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Reste:</span>
+                                <span class="detail-value remaining">1,300 TND</span>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 48%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="need-meta">
+                            <span>⏰ Publié il y a 2 jours</span>
+                            <span>✅ Vérifié par IA</span>
+                        </div>
+                        
+                        <button class="btn-help" onclick="selectNeed(1)">💝 Aider cette famille</button>
+                    </div>
+                    
+                    <!-- NEED CARD 2 -->
+                    <div class="need-card" data-type="education" data-region="sfax" data-urgency="high">
+                        <div class="need-header">
+                            <div class="need-profile">
+                                <div class="profile-avatar">👨‍🎓</div>
+                                <div class="profile-info">
+                                    <h4>Mohammed K.</h4>
+                                    <p>📍 Sfax, Centre Ville</p>
+                                </div>
+                            </div>
+                            <div class="urgency-badge high">IMPORTANT</div>
+                        </div>
+                        
+                        <div class="ai-match-score">
+                            <span class="match-label">🤖 Score de matching IA:</span>
+                            <div class="match-bar">
+                                <div class="match-fill" style="width: 88%"></div>
+                            </div>
+                            <span class="match-percentage">88%</span>
+                        </div>
+                        
+                        <div class="need-category">📚 Frais de scolarité</div>
+                        
+                        <p class="need-description">
+                            Étudiant brillant en ingénierie. Risque d'abandonner ses études faute de moyens. 
+                            Moyenne de 16/20. A besoin d'aide pour finir son master.
+                        </p>
+                        
+                        <div class="need-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Montant nécessaire:</span>
+                                <span class="detail-value">800 TND</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Déjà collecté:</span>
+                                <span class="detail-value">450 TND (56%)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Reste:</span>
+                                <span class="detail-value remaining">350 TND</span>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 56%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="need-meta">
+                            <span>⏰ Publié il y a 5 jours</span>
+                            <span>✅ Vérifié par IA</span>
+                        </div>
+                        
+                        <button class="btn-help" onclick="selectNeed(2)">💝 Aider cet étudiant</button>
+                    </div>
+                    
+                    <!-- NEED CARD 3 -->
+                    <div class="need-card" data-type="logement" data-region="sousse" data-urgency="medium">
+                        <div class="need-header">
+                            <div class="need-profile">
+                                <div class="profile-avatar">👵</div>
+                                <div class="profile-info">
+                                    <h4>Fatma S.</h4>
+                                    <p>📍 Sousse, Msaken</p>
+                                </div>
+                            </div>
+                            <div class="urgency-badge medium">MOYEN</div>
+                        </div>
+                        
+                        <div class="ai-match-score">
+                            <span class="match-label">🤖 Score de matching IA:</span>
+                            <div class="match-bar">
+                                <div class="match-fill" style="width: 76%"></div>
+                            </div>
+                            <span class="match-percentage">76%</span>
+                        </div>
+                        
+                        <div class="need-category">🏠 Réparation logement</div>
+                        
+                        <p class="need-description">
+                            Veuve de 65 ans. Toit endommagé par les pluies. Vit seule avec une petite pension. 
+                            Besoin urgent de réparations avant l'hiver.
+                        </p>
+                        
+                        <div class="need-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Montant nécessaire:</span>
+                                <span class="detail-value">1,200 TND</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Déjà collecté:</span>
+                                <span class="detail-value">800 TND (67%)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Reste:</span>
+                                <span class="detail-value remaining">400 TND</span>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 67%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="need-meta">
+                            <span>⏰ Publié il y a 1 semaine</span>
+                            <span>✅ Vérifié par IA</span>
+                        </div>
+                        
+                        <button class="btn-help" onclick="selectNeed(3)">💝 Aider Fatma</button>
+                    </div>
+                    
+                    <!-- NEED CARD 4 -->
+                    <div class="need-card" data-type="nourriture" data-region="ariana" data-urgency="high">
+                        <div class="need-header">
+                            <div class="need-profile">
+                                <div class="profile-avatar">👨‍👩‍👧‍👦</div>
+                                <div class="profile-info">
+                                    <h4>Famille Trabelsi</h4>
+                                    <p>📍 Ariana, Raoued</p>
+                                </div>
+                            </div>
+                            <div class="urgency-badge high">IMPORTANT</div>
+                        </div>
+                        
+                        <div class="ai-match-score">
+                            <span class="match-label">🤖 Score de matching IA:</span>
+                            <div class="match-bar">
+                                <div class="match-fill" style="width: 92%"></div>
+                            </div>
+                            <span class="match-percentage">92%</span>
+                        </div>
+                        
+                        <div class="need-category">🍽️ Aide alimentaire</div>
+                        
+                        <p class="need-description">
+                            Famille de 6 personnes. Le père a perdu son emploi récemment. 
+                            Besoin d'aide pour la nourriture et les produits de base pour le mois.
+                        </p>
+                        
+                        <div class="need-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Montant nécessaire:</span>
+                                <span class="detail-value">400 TND</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Déjà collecté:</span>
+                                <span class="detail-value">150 TND (38%)</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Reste:</span>
+                                <span class="detail-value remaining">250 TND</span>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 38%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="need-meta">
+                            <span>⏰ Publié il y a 3 jours</span>
+                            <span>✅ Vérifié par IA</span>
+                        </div>
+                        
+                        <button class="btn-help" onclick="selectNeed(4)">💝 Aider cette famille</button>
+                    </div>
+                    
+                </div>
+                
+                <!-- DONATION FORM MODAL -->
+                <div class="donation-modal" id="donation-modal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>💝 Faire un Don Sécurisé</h3>
+                            <button class="modal-close" onclick="closeDonationModal()">&times;</button>
+                        </div>
+                        
+                        <!-- SECURITY BADGES -->
+                        <div class="security-badges">
+                            <div class="security-badge">
+                                <span class="badge-icon">🔒</span>
+                                <span class="badge-text">SSL Crypté</span>
+                            </div>
+                            <div class="security-badge">
+                                <span class="badge-icon">✅</span>
+                                <span class="badge-text">Vérifié</span>
+                            </div>
+                            <div class="security-badge">
+                                <span class="badge-icon">🛡️</span>
+                                <span class="badge-text">100% Sécurisé</span>
+                            </div>
+                        </div>
+                        
+                        <!-- BENEFICIARY INFO -->
+                        <div class="beneficiary-info" id="beneficiary-info">
+                            <h4>📋 Informations du Bénéficiaire</h4>
+                            <div class="info-row">
+                                <span class="info-label">Nom:</span>
+                                <span class="info-value" id="beneficiary-name">Famille Ben Ahmed</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Besoin:</span>
+                                <span class="info-value" id="beneficiary-need">Frais médicaux</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Montant requis:</span>
+                                <span class="info-value" id="beneficiary-amount">1,300 TND</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">RIB Bancaire:</span>
+                                <span class="info-value rib-display" id="beneficiary-rib">
+                                    <span class="rib-secure">●●●●●●●●●●</span>
+                                    <span class="rib-last">4521</span>
+                                    <button class="btn-reveal-rib" onclick="revealRIB()">👁️ Voir</button>
+                                </span>
+                            </div>
+                            <div class="security-note">
+                                <span class="lock-icon">🔐</span>
+                                <span>Le RIB complet sera visible après la confirmation du paiement</span>
+                            </div>
+                        </div>
+                        
+                        <!-- PAYMENT METHOD SELECTION -->
+                        <div class="payment-section">
+                            <h4>💳 Méthode de Paiement</h4>
+                            <div class="payment-methods">
+                                <div class="payment-method" onclick="selectPaymentMethod('d17')">
+                                    <div class="method-icon">💳</div>
+                                    <div class="method-name">Carte D17</div>
+                                    <div class="method-check">✓</div>
+                                </div>
+                                <div class="payment-method" onclick="selectPaymentMethod('visa')">
+                                    <div class="method-icon">💳</div>
+                                    <div class="method-name">Visa/Mastercard</div>
+                                    <div class="method-check">✓</div>
+                                </div>
+                                <div class="payment-method" onclick="selectPaymentMethod('zitouna')">
+                                    <div class="method-icon">🏦</div>
+                                    <div class="method-name">Zitouna Bank</div>
+                                    <div class="method-check">✓</div>
+                                </div>
+                                <div class="payment-method" onclick="selectPaymentMethod('virement')">
+                                    <div class="method-icon">🔄</div>
+                                    <div class="method-name">Virement</div>
+                                    <div class="method-check">✓</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- PAYMENT FORM -->
+                        <form id="finalDonationForm" class="payment-form">
+                            
+                            <!-- AMOUNT -->
+                            <div class="form-group">
+                                <label>💵 Montant à donner (TND)</label>
+                                <input type="number" id="donation-amount" min="10" placeholder="Ex: 500" required>
+                                <small class="form-hint">Montant minimum: 10 TND</small>
+                            </div>
+                            
+                            <!-- CARD PAYMENT FIELDS (shown for card methods) -->
+                            <div id="card-fields" style="display: none;">
+                                <div class="form-group">
+                                    <label>💳 Numéro de Carte</label>
+                                    <input type="text" id="card-number" placeholder="●●●● ●●●● ●●●● ●●●●" maxlength="19" oninput="formatCardNumber(this)">
+                                    <div class="card-icons">
+                                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='25'%3E%3Crect fill='%234285f4' width='40' height='25' rx='3'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='10' font-weight='bold'%3ED17%3C/text%3E%3C/svg%3E" alt="D17" style="width: 40px; margin-right: 5px;">
+                                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='25'%3E%3Crect fill='%231a1f71' width='40' height='25' rx='3'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23f7b600' font-size='8' font-weight='bold'%3EVISA%3C/text%3E%3C/svg%3E" alt="Visa" style="width: 40px;">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>📅 Date d'expiration</label>
+                                        <input type="text" id="card-expiry" placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>🔒 CVV</label>
+                                        <input type="password" id="card-cvv" placeholder="●●●" maxlength="3" pattern="[0-9]{3}">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>👤 Nom sur la carte</label>
+                                    <input type="text" id="card-name" placeholder="NOM PRENOM" style="text-transform: uppercase;">
+                                </div>
+                            </div>
+                            
+                            <!-- BANK TRANSFER FIELDS -->
+                            <div id="transfer-fields" style="display: none;">
+                                <div class="info-box" style="margin-bottom: 1rem;">
+                                    <p><strong>📋 Instructions de virement:</strong></p>
+                                    <p>Le RIB complet du bénéficiaire vous sera envoyé par email sécurisé après confirmation.</p>
+                                </div>
+                            </div>
+                            
+                            <!-- DONOR INFO -->
+                            <div class="form-group">
+                                <label>📧 Votre Email</label>
+                                <input type="email" id="donor-email" placeholder="votre@email.com" required>
+                                <small class="form-hint">Pour recevoir le reçu fiscal</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>📞 Téléphone</label>
+                                <input type="tel" id="donor-phone" placeholder="+216 XX XXX XXX" required>
+                            </div>
+                            
+                            <!-- SECURITY CONFIRMATION -->
+                            <div class="security-confirmation">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="accept-terms" required>
+                                    <span class="checkmark"></span>
+                                    <span class="checkbox-label">
+                                        J'accepte que mes données soient traitées de manière sécurisée et cryptée. 
+                                        <a href="#" style="color: #2563eb;">Politique de confidentialité</a>
+                                    </span>
+                                </label>
+                            </div>
+                            
+                            <!-- SUBMIT BUTTON -->
+                            <button type="submit" class="btn-submit btn-secure">
+                                <span class="btn-icon">🔒</span>
+                                <span class="btn-text">Procéder au Paiement Sécurisé</span>
+                            </button>
+                            
+                            <!-- SECURITY FOOTER -->
+                            <div class="security-footer">
+                                <p>🔐 Paiement crypté SSL/TLS 256-bit</p>
+                                <p>🛡️ Aucune donnée bancaire n'est stockée sur nos serveurs</p>
+                                <p>✅ Conforme aux normes PCI-DSS</p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- REQUESTER INTERFACE -->
+        <div id="requester-interface" class="interface">
+            <div class="interface-container">
+                <h2>🆘 Demander de l'Aide</h2>
+                <p style="color: #6b7280; margin-bottom: 2rem;">
+                    Choisissez le type d'aide dont vous avez besoin
+                </p>
+                
+                <!-- HELP TYPE SELECTOR -->
+                <div class="help-type">
+                    <div class="help-option" onclick="selectHelpType('charity')">
+                        <div class="help-option-icon">💝</div>
+                        <h4>Aide Caritative</h4>
+                        <p style="font-size: 0.9rem; color: #6b7280;">Besoin financier ou service</p>
+                    </div>
+                    
+                    <div class="help-option" onclick="selectHelpType('job')">
+                        <div class="help-option-icon">💼</div>
+                        <h4>Cherche Emploi</h4>
+                        <p style="font-size: 0.9rem; color: #6b7280;">Trouver un travail</p>
+                    </div>
+                </div>
+                
+                <!-- CHARITY REQUEST FORM -->
+                <div id="charity-form" class="conditional-form">
+                    <div class="info-box">
+                        <p><strong>💝 Aide Caritative:</strong> Votre demande sera vérifiée puis mise en ligne pour que des donateurs puissent vous aider.</p>
+                    </div>
+                    
+                    <form id="charityRequestForm">
+                        <div class="form-group">
+                            <label>👤 Nom Complet</label>
+                            <input type="text" placeholder="Votre nom" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📧 Email</label>
+                            <input type="email" placeholder="votre@email.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📞 Téléphone</label>
+                            <input type="tel" placeholder="+216 XX XXX XXX" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📍 Gouvernorat</label>
+                            <select required>
+                                <option value="">Choisissez...</option>
+                                <option value="tunis">Tunis</option>
+                                <option value="ariana">Ariana</option>
+                                <option value="sfax">Sfax</option>
+                                <option value="sousse">Sousse</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>🆘 Type de Besoin</label>
+                            <select required>
+                                <option value="">Sélectionner...</option>
+                                <option value="medical">🏥 Frais médicaux</option>
+                                <option value="education">📚 Frais de scolarité</option>
+                                <option value="logement">🏠 Logement / Réparations</option>
+                                <option value="nourriture">🍽️ Nourriture</option>
+                                <option value="vetements">👕 Vêtements</option>
+                                <option value="autre">❓ Autre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📄 Décrivez Votre Situation</label>
+                            <textarea placeholder="Expliquez votre besoin en détail..." required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>💰 Montant Nécessaire (si applicable)</label>
+                            <input type="number" min="0" placeholder="Ex: 500 TND">
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">Soumettre Ma Demande</button>
+                    </form>
+                </div>
+                
+                <!-- JOB REQUEST FORM -->
+                <div id="job-form" class="conditional-form">
+                    <div class="info-box">
+                        <p><strong>💼 Recherche d'Emploi:</strong> Votre CV sera analysé par notre IA et mis en correspondance avec des employeurs.</p>
+                    </div>
+                    
+                    <form id="jobRequestForm">
+                        <div class="form-group">
+                            <label>👤 Nom Complet</label>
+                            <input type="text" placeholder="Votre nom" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📧 Email</label>
+                            <input type="email" placeholder="votre@email.com" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📞 Téléphone</label>
+                            <input type="tel" placeholder="+216 XX XXX XXX" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📍 Gouvernorat</label>
+                            <select required>
+                                <option value="">Choisissez...</option>
+                                <option value="tunis">Tunis</option>
+                                <option value="ariana">Ariana</option>
+                                <option value="sfax">Sfax</option>
+                                <option value="sousse">Sousse</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>🎓 Niveau d'Études</label>
+                            <select required>
+                                <option value="">Sélectionner...</option>
+                                <option value="primaire">Primaire</option>
+                                <option value="secondaire">Secondaire</option>
+                                <option value="bac">Baccalauréat</option>
+                                <option value="licence">Licence</option>
+                                <option value="master">Master / Ingénieur</option>
+                                <option value="doctorat">Doctorat</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>💼 Domaine Recherché</label>
+                            <select required>
+                                <option value="">Choisissez...</option>
+                                <option value="informatique">💻 Informatique / Tech</option>
+                                <option value="commerce">🛒 Commerce / Vente</option>
+                                <option value="construction">🏗️ Construction / BTP</option>
+                                <option value="education">📚 Enseignement</option>
+                                <option value="sante">🏥 Santé</option>
+                                <option value="artisanat">🔨 Artisanat</option>
+                                <option value="restauration">🍽️ Restauration</option>
+                                <option value="autre">❓ Autre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>🛠️ Compétences Principales</label>
+                            <textarea placeholder="Ex: Maçonnerie, soudure, électricité, comptabilité..." required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📋 Expérience Professionnelle</label>
+                            <textarea placeholder="Décrivez vos expériences précédentes..." required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>📄 CV (optionnel)</label>
+                            <input type="file" accept=".pdf,.doc,.docx">
+                            <small>Format: PDF ou Word</small>
+                        </div>
+                        
+                        <button type="submit" class="btn-submit">Soumettre Ma Candidature</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <script>
+        let selectedNeedId = null;
+        let selectedPaymentMethod = null;
+        
+        // Beneficiary data (would come from backend)
+        const beneficiaryData = {
+            1: { name: "Famille Ben Ahmed", need: "Frais médicaux", amount: "1,300 TND", rib: "08 104 0123456789 12" },
+            2: { name: "Mohammed K.", need: "Frais de scolarité", amount: "350 TND", rib: "10 205 9876543210 45" },
+            3: { name: "Fatma S.", need: "Réparation logement", amount: "400 TND", rib: "11 306 5555666677 78" },
+            4: { name: "Famille Trabelsi", need: "Aide alimentaire", amount: "250 TND", rib: "08 104 1234567890 90" }
+        };
+        
+        // SHOW INTERFACE
+        function showInterface(role) {
+            document.getElementById('donor-interface').classList.remove('active');
+            document.getElementById('requester-interface').classList.remove('active');
+            
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (role === 'donor') {
+                document.getElementById('donor-interface').classList.add('active');
+                event.target.closest('.role-btn').classList.add('active');
+            } else if (role === 'requester') {
+                document.getElementById('requester-interface').classList.add('active');
+                event.target.closest('.role-btn').classList.add('active');
+            }
+        }
+        
+        // FILTER NEEDS
+        function filterNeeds() {
+            const typeFilter = document.getElementById('filter-type').value;
+            const regionFilter = document.getElementById('filter-region').value;
+            const urgencyFilter = document.getElementById('filter-urgency').value;
+            
+            const cards = document.querySelectorAll('.need-card');
+            
+            cards.forEach(card => {
+                const cardType = card.getAttribute('data-type');
+                const cardRegion = card.getAttribute('data-region');
+                const cardUrgency = card.getAttribute('data-urgency');
+                
+                const matchType = typeFilter === 'all' || cardType === typeFilter;
+                const matchRegion = regionFilter === 'all' || cardRegion === regionFilter;
+                const matchUrgency = urgencyFilter === 'all' || cardUrgency === urgencyFilter;
+                
+                if (matchType && matchRegion && matchUrgency) {
+                    card.style.display = 'block';
+                    card.style.animation = 'fadeInUp 0.5s ease';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // SELECT NEED
+        function selectNeed(needId) {
+            selectedNeedId = needId;
+            const modal = document.getElementById('donation-modal');
+            modal.classList.add('active');
+            
+            // Load beneficiary data
+            const beneficiary = beneficiaryData[needId];
+            document.getElementById('beneficiary-name').textContent = beneficiary.name;
+            document.getElementById('beneficiary-need').textContent = beneficiary.need;
+            document.getElementById('beneficiary-amount').textContent = beneficiary.amount;
+            document.getElementById('beneficiary-rib').setAttribute('data-rib', beneficiary.rib);
+            
+            // Set default amount
+            const amounts = { 1: 1300, 2: 350, 3: 400, 4: 250 };
+            document.getElementById('donation-amount').value = amounts[needId];
+        }
+        
+        // SELECT PAYMENT METHOD
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            
+            // Remove selected class from all
+            document.querySelectorAll('.payment-method').forEach(m => {
+                m.classList.remove('selected');
+            });
+            
+            // Add selected class
+            event.target.closest('.payment-method').classList.add('selected');
+            
+            // Show/hide relevant fields
+            const cardFields = document.getElementById('card-fields');
+            const transferFields = document.getElementById('transfer-fields');
+            
+            if (method === 'd17' || method === 'visa' || method === 'zitouna') {
+                cardFields.style.display = 'block';
+                transferFields.style.display = 'none';
+                // Make card fields required
+                document.getElementById('card-number').required = true;
+                document.getElementById('card-expiry').required = true;
+                document.getElementById('card-cvv').required = true;
+                document.getElementById('card-name').required = true;
+            } else if (method === 'virement') {
+                cardFields.style.display = 'none';
+                transferFields.style.display = 'block';
+                // Remove required from card fields
+                document.getElementById('card-number').required = false;
+                document.getElementById('card-expiry').required = false;
+                document.getElementById('card-cvv').required = false;
+                document.getElementById('card-name').required = false;
+            }
+        }
+        
+        // FORMAT CARD NUMBER
+        function formatCardNumber(input) {
+            let value = input.value.replace(/\s/g, '');
+            let formatted = value.match(/.{1,4}/g);
+            input.value = formatted ? formatted.join(' ') : value;
+        }
+        
+        // FORMAT EXPIRY
+        function formatExpiry(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                input.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            } else {
+                input.value = value;
+            }
+        }
+        
+        // REVEAL RIB
+        function revealRIB() {
+            const ribDisplay = document.getElementById('beneficiary-rib');
+            const fullRIB = ribDisplay.getAttribute('data-rib');
+            const btn = event.target;
+            
+            if (btn.textContent === '👁️ Voir') {
+                ribDisplay.innerHTML = `<span class="rib-last" style="font-family: monospace; letter-spacing: 1px;">${fullRIB}</span>`;
+                // Add hide button
+                const hideBtn = document.createElement('button');
+                hideBtn.className = 'btn-reveal-rib';
+                hideBtn.textContent = '🔒 Masquer';
+                hideBtn.onclick = revealRIB;
+                ribDisplay.appendChild(hideBtn);
+            } else {
+                const lastFour = fullRIB.slice(-4);
+                ribDisplay.innerHTML = `
+                    <span class="rib-secure">●●●●●●●●●●</span>
+                    <span class="rib-last">${lastFour}</span>
+                    <button class="btn-reveal-rib" onclick="revealRIB()">👁️ Voir</button>
+                `;
+            }
+        }
+        
+        // CLOSE MODAL
+        function closeDonationModal() {
+            document.getElementById('donation-modal').classList.remove('active');
+            // Reset form
+            document.getElementById('finalDonationForm').reset();
+            // Reset payment method
+            document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+            document.getElementById('card-fields').style.display = 'none';
+            document.getElementById('transfer-fields').style.display = 'none';
+        }
+        
+        // SELECT HELP TYPE
+        function selectHelpType(type) {
+            document.querySelectorAll('.help-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            document.getElementById('charity-form').classList.remove('active');
+            document.getElementById('job-form').classList.remove('active');
+            
+            event.target.closest('.help-option').classList.add('selected');
+            
+            if (type === 'charity') {
+                document.getElementById('charity-form').classList.add('active');
+            } else if (type === 'job') {
+                document.getElementById('job-form').classList.add('active');
+            }
+        }
+        
+        // SECURE PAYMENT PROCESSING
+        document.getElementById('finalDonationForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedPaymentMethod) {
+                alert('⚠️ Veuillez sélectionner une méthode de paiement');
+                return;
+            }
+            
+            const btn = this.querySelector('.btn-submit');
+            const originalHTML = btn.innerHTML;
+            
+            // Show processing
+            btn.innerHTML = '<span class="btn-icon">⏳</span><span class="btn-text">Traitement sécurisé...</span>';
+            btn.disabled = true;
+            
+            // Simulate secure processing (2 seconds)
+            setTimeout(() => {
+                btn.innerHTML = '<span class="btn-icon">🔐</span><span class="btn-text">Cryptage des données...</span>';
+                
+                setTimeout(() => {
+                    btn.innerHTML = '<span class="btn-icon">✓</span><span class="btn-text">Paiement réussi!</span>';
+                    btn.classList.add('success');
+                    
+                    setTimeout(() => {
+                        const amount = document.getElementById('donation-amount').value;
+                        const beneficiary = beneficiaryData[selectedNeedId];
+                        
+                        alert(`✅ Paiement sécurisé réussi!\n\n💰 Montant: ${amount} TND\n👤 Bénéficiaire: ${beneficiary.name}\n🏦 RIB: ${beneficiary.rib}\n\n📧 Un reçu fiscal vous a été envoyé par email.\n🔐 Transaction cryptée et sécurisée.\n\nMerci pour votre générosité! 💝`);
+                        
+                        closeDonationModal();
+                        btn.innerHTML = originalHTML;
+                        btn.classList.remove('success');
+                        btn.disabled = false;
+                    }, 1500);
+                }, 1500);
+            }, 2000);
+        });
+        
+        // FORM SUBMISSIONS WITH ANIMATIONS
+        function handleFormSubmit(form, message) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const btn = this.querySelector('.btn-submit');
+                const originalText = btn.textContent;
+                
+                btn.textContent = '⏳ Envoi...';
+                btn.disabled = true;
+                
+                setTimeout(() => {
+                    btn.textContent = '✓ Envoyé!';
+                    btn.classList.add('success');
+                    
+                    setTimeout(() => {
+                        alert(message);
+                        this.reset();
+                        btn.textContent = originalText;
+                        btn.classList.remove('success');
+                        btn.disabled = false;
+                    }, 1000);
+                }, 1500);
+            });
+        }
+        
+        // Apply to requester forms
+        handleFormSubmit(
+            document.getElementById('charityRequestForm'),
+            '✅ Votre demande a été soumise!\n\nElle sera vérifiée puis publiée pour trouver des donateurs.'
+        );
+        
+        handleFormSubmit(
+            document.getElementById('jobRequestForm'),
+            '✅ Votre candidature a été enregistrée!\n\nNotre IA va analyser votre profil et vous mettre en relation avec des employeurs.'
+        );
+        
+        // Close modal when clicking outside
+        document.getElementById('donation-modal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDonationModal();
+            }
+        });
+    </script>
+    
+</body>
+</html>

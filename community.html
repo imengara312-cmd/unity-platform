@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communauté - Plateforme Unity</title>
+    
+    <link rel="stylesheet" href="css/style.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* ANIMATED BACKGROUND */
+        .bg-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .shape:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: -150px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+        
+        .shape:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            top: 50%;
+            right: -100px;
+            animation-delay: 5s;
+        }
+        
+        .shape:nth-child(3) {
+            width: 400px;
+            height: 400px;
+            bottom: -200px;
+            left: 30%;
+            animation-delay: 10s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+        
+        /* NAVIGATION */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .navbar a {
+            text-decoration: none;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .navbar a:hover {
+            transform: translateY(-2px);
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .navbar .logo {
+            font-size: 1.5rem;
+        }
+        
+        /* CONTAINER */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* ROLE SELECTOR */
+        .role-selector {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .role-selector h1 {
+            color: white;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .role-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .role-btn {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 2.5rem 2rem;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .role-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .role-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .role-btn:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .role-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.8);
+            transform: scale(1.05);
+        }
+        
+        .role-btn-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+            transition: transform 0.3s ease;
+        }
+        
+        .role-btn:hover .role-btn-icon {
+            transform: scale(1.15) rotate(5deg);
+        }
+        
+        .role-btn-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 0 0.5rem 0;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .role-btn p {
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+        
+        /* INTERFACES */
+        .interface {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .interface.active {
+            display: block;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* CITIZEN INTERFACE */
+        .citizen-interface {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .citizen-interface h2 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+            font-size: 1rem;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.9rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            width: 100%;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+        
+        /* OFFICIAL INTERFACE */
+        .official-interface {
+            display: grid;
+            gap: 2rem;
+        }
+        
+        /* AI CHATBOT SECTION */
+        .chatbot-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chatbot-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+        
+        .chatbot-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .chatbot-header h3 {
+            margin: 0;
+            color: #1f2937;
+            font-size: 1.5rem;
+        }
+        
+        .ai-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(102, 126, 234, 0);
+            }
+        }
+        
+        .chat-box {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 12px;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            min-height: 200px;
+            border-left: 4px solid #667eea;
+            position: relative;
+        }
+        
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+            align-items: center;
+        }
+        
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+        
+        /* PROBLEMS SECTION */
+        .ai-summary {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .ai-summary h3 {
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .region-problems {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .problem-card {
+            background: white;
+            padding: 1.8rem;
+            border-radius: 16px;
+            border-left: 5px solid #ef4444;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.05), transparent);
+            transition: left 0.5s;
+        }
+        
+        .problem-card:hover::before {
+            left: 100%;
+        }
+        
+        .problem-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        .problem-card.priority-high {
+            border-left-color: #ef4444;
+        }
+        
+        .problem-card.priority-medium {
+            border-left-color: #f59e0b;
+        }
+        
+        .problem-card.priority-low {
+            border-left-color: #10b981;
+        }
+        
+        .problem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.8rem;
+            gap: 1rem;
+        }
+        
+        .problem-title {
+            font-weight: 700;
+            color: #1f2937;
+            font-size: 1.2rem;
+        }
+        
+        .priority-badge {
+            background: #ef4444;
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+        }
+        
+        .problem-region {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .problem-desc {
+            color: #4b5563;
+            margin-bottom: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .ai-solution {
+            background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+            padding: 1.2rem;
+            border-radius: 12px;
+            border-left: 3px solid #2563eb;
+        }
+        
+        .ai-solution strong {
+            color: #2563eb;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* TRACKING AND STATUS BADGES */
+        .tracking-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.3rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: monospace;
+        }
+        
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-seen {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-progress {
+            background: #fed7aa;
+            color: #9a3412;
+        }
+        
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        /* ACTION BUTTONS */
+        .problem-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            color: #4b5563;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-seen:hover {
+            background: #dbeafe;
+            border-color: #2563eb;
+            color: #1e40af;
+        }
+        
+        .btn-progress:hover {
+            background: #fed7aa;
+            border-color: #f59e0b;
+            color: #9a3412;
+        }
+        
+        .btn-resolved:hover {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        
+        /* STATUS TIMELINE */
+        .status-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .timeline-step {
+            display: flex;
+            gap: 1rem;
+            position: relative;
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+        
+        .timeline-step.active {
+            opacity: 1;
+        }
+        
+        .timeline-step::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 30px;
+            width: 2px;
+            height: calc(100% + 1.5rem);
+            background: #e5e7eb;
+        }
+        
+        .timeline-step:last-child::before {
+            display: none;
+        }
+        
+        .timeline-step.active::before {
+            background: #10b981;
+        }
+        
+        .timeline-dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-step.active .timeline-dot {
+            background: #10b981;
+            box-shadow: 0 2px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .timeline-content {
+            flex: 1;
+        }
+        
+        .timeline-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.3rem;
+        }
+        
+        .timeline-time {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        
+        /* STATS BUTTON */
+        .btn-stats {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-stats::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s;
+        }
+        
+        .btn-stats:hover::before {
+            left: 100%;
+        }
+        
+        .btn-stats:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.6);
+        }
+        
+        @media (max-width: 768px) {
+            .role-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .problem-header {
+                flex-direction: column;
+            }
+            
+            .problem-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- ANIMATED BACKGROUND -->
+    <div class="bg-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+    
+    <!-- NAVIGATION -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">🤝 Plateforme Unity</a>
+        <a href="index.html">← Retour</a>
+    </nav>
+    
+    <div class="container">
+        
+        <!-- ROLE SELECTION -->
+        <div class="role-selector">
+            <h1>🏘️ Espace Communauté</h1>
+            <div class="role-buttons">
+                <div class="role-btn" onclick="showInterface('citizen')">
+                    <div class="role-btn-icon">👥</div>
+                    <h3 class="role-btn-title">Citoyen</h3>
+                    <p>Signaler un problème</p>
+                </div>
+                
+                <div class="role-btn" onclick="showInterface('official')">
+                    <div class="role-btn-icon">🏛️</div>
+                    <h3 class="role-btn-title">Responsable</h3>
+                    <p>Voir les problèmes</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CITIZEN INTERFACE -->
+        <div id="citizen-interface" class="interface">
+            <div class="citizen-interface">
+                <h2>📝 Signaler un Problème dans Votre Région</h2>
+                <p style="color: #6b7280; margin-bottom: 2rem;">
+                    Décrivez le problème que vous rencontrez dans votre gouvernorat
+                </p>
+                
+                <form id="citizenForm">
+                    <div class="form-group">
+                        <label>🗺️ Gouvernorat</label>
+                        <select required id="citizen-governorate">
+                            <option value="">Choisissez votre gouvernorat</option>
+                            <option value="tunis">Tunis</option>
+                            <option value="ariana">Ariana</option>
+                            <option value="ben-arous">Ben Arous</option>
+                            <option value="manouba">Manouba</option>
+                            <option value="nabeul">Nabeul</option>
+                            <option value="zaghouan">Zaghouan</option>
+                            <option value="bizerte">Bizerte</option>
+                            <option value="beja">Béja</option>
+                            <option value="jendouba">Jendouba</option>
+                            <option value="kef">Le Kef</option>
+                            <option value="siliana">Siliana</option>
+                            <option value="sousse">Sousse</option>
+                            <option value="monastir">Monastir</option>
+                            <option value="mahdia">Mahdia</option>
+                            <option value="sfax">Sfax</option>
+                            <option value="kairouan">Kairouan</option>
+                            <option value="kasserine">Kasserine</option>
+                            <option value="sidi-bouzid">Sidi Bouzid</option>
+                            <option value="gabes">Gabès</option>
+                            <option value="medenine">Médenine</option>
+                            <option value="tataouine">Tataouine</option>
+                            <option value="gafsa">Gafsa</option>
+                            <option value="tozeur">Tozeur</option>
+                            <option value="kebili">Kébili</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>⚡ Type de Problème</label>
+                        <select required>
+                            <option value="">Choisissez le type</option>
+                            <option value="eau">💧 Eau potable</option>
+                            <option value="electricite">⚡ Électricité</option>
+                            <option value="routes">🛣️ Routes et infrastructure</option>
+                            <option value="dechets">🗑️ Gestion des déchets</option>
+                            <option value="sante">🏥 Santé publique</option>
+                            <option value="education">📚 Éducation</option>
+                            <option value="securite">🚨 Sécurité</option>
+                            <option value="autre">❓ Autre</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📍 Lieu Exact</label>
+                        <input type="text" placeholder="Ex: Avenue Habib Bourguiba, Cité El Khadra..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📄 Description du Problème</label>
+                        <textarea placeholder="Décrivez le problème en détail..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Envoyer le Signalement</button>
+                </form>
+                
+                <!-- TRACKING SECTION -->
+                <div id="tracking-section" style="display: none; margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-radius: 16px; border-left: 4px solid #10b981;">
+                    <h3 style="color: #059669; margin-bottom: 1rem;">✅ Signalement Envoyé avec Succès!</h3>
+                    <p style="color: #047857; margin-bottom: 1.5rem;">Votre problème a été enregistré et sera traité par les responsables.</p>
+                    
+                    <div style="background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span style="font-weight: 600; color: #1f2937;">Numéro de suivi:</span>
+                            <span id="tracking-number" style="font-size: 1.3rem; font-weight: 700; color: #2563eb; letter-spacing: 2px;"></span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600; color: #1f2937;">Statut actuel:</span>
+                            <span id="current-status" style="padding: 0.5rem 1rem; background: #fef3c7; color: #92400e; border-radius: 20px; font-weight: 600;">⏳ En attente</span>
+                        </div>
+                    </div>
+                    
+                    <div style="background: white; padding: 1.5rem; border-radius: 12px;">
+                        <h4 style="margin: 0 0 1rem 0; color: #1f2937;">📊 Progression du traitement</h4>
+                        <div class="status-timeline">
+                            <div class="timeline-step active">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">📝 Signalement reçu</div>
+                                    <div class="timeline-time" id="time-received"></div>
+                                </div>
+                            </div>
+                            <div class="timeline-step" id="step-seen">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">👁️ Vu par responsable</div>
+                                    <div class="timeline-time">En attente...</div>
+                                </div>
+                            </div>
+                            <div class="timeline-step" id="step-progress">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">🔧 En cours de traitement</div>
+                                    <div class="timeline-time">En attente...</div>
+                                </div>
+                            </div>
+                            <div class="timeline-step" id="step-resolved">
+                                <div class="timeline-dot"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">✅ Problème résolu</div>
+                                    <div class="timeline-time">En attente...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 1rem; font-size: 0.9rem; color: #6b7280; text-align: center;">
+                        💡 Conservez votre numéro de suivi pour vérifier l'avancement
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- OFFICIAL INTERFACE -->
+        <div id="official-interface" class="interface">
+            
+            <!-- CHATBOT SECTION -->
+            <div class="chatbot-section">
+                <div class="chatbot-header">
+                    <h3>🤖 Assistant IA</h3>
+                    <span class="ai-badge">EN LIGNE</span>
+                </div>
+                
+                <div class="chat-box">
+                    <p><strong>IA:</strong> <span id="ai-text"></span><span class="typing-indicator" id="typing"><span></span><span></span><span></span></span></p>
+                    
+                    <div class="stats-grid" style="margin-top: 1.5rem;">
+                        <div class="stat-card">
+                            <div class="stat-number">127</div>
+                            <div class="stat-label">Signalements Totaux</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">23</div>
+                            <div class="stat-label">Problèmes Urgents</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Régions Touchées</div>
+                        </div>
+                    </div>
+                    
+                    <!-- STATS BUTTON -->
+                    <div style="margin-top: 1.5rem; text-align: center;">
+                        <a href="stats.html" class="btn-stats">
+                            <span style="font-size: 1.3rem;">📊</span>
+                            <span>Voir Tableau de Bord Complet</span>
+                            <span style="font-size: 0.9rem;">→</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PROBLEMS BY REGION -->
+            <div class="ai-summary">
+                <h3>📊 Problèmes Organisés par Région</h3>
+                
+                <div class="region-problems">
+                    
+                    <!-- PROBLEM 1 -->
+                    <div class="problem-card priority-high" data-tracking="TUN-2025-001">
+                        <div class="problem-header">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                                    <div class="problem-title">Coupures d'électricité fréquentes</div>
+                                    <span class="tracking-badge">📋 TUN-2025-001</span>
+                                    <span class="status-badge status-pending" id="status-TUN-2025-001">⏳ En attente</span>
+                                </div>
+                                <div class="problem-region">📍 Tunis - Cité El Khadra</div>
+                            </div>
+                            <span class="priority-badge">URGENT</span>
+                        </div>
+                        <p class="problem-desc">
+                            <strong>Occurrences:</strong> 28 signalements similaires<br>
+                            Coupures quotidiennes depuis 2 semaines, affectant 5 quartiers
+                        </p>
+                        <div class="ai-solution">
+                            <strong>💡 Solution Suggérée par IA:</strong>
+                            Contacter STEG d'urgence - Probable surcharge du transformateur local. 
+                            Recommandation: Installation d'un transformateur supplémentaire. 
+                            Coût estimé: 45,000 TND. Délai: 3-4 semaines.
+                        </div>
+                        
+                        <!-- ACTION BUTTONS FOR OFFICIAL -->
+                        <div class="problem-actions">
+                            <button class="action-btn btn-seen" onclick="updateStatus('TUN-2025-001', 'seen')">
+                                👁️ Marquer comme vu
+                            </button>
+                            <button class="action-btn btn-progress" onclick="updateStatus('TUN-2025-001', 'progress')">
+                                🔧 En cours
+                            </button>
+                            <button class="action-btn btn-resolved" onclick="updateStatus('TUN-2025-001', 'resolved')">
+                                ✅ Résolu
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- PROBLEM 2 -->
+                    <div class="problem-card priority-medium" data-tracking="SFX-2025-002">
+                        <div class="problem-header">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                                    <div class="problem-title">Manque d'eau potable</div>
+                                    <span class="tracking-badge">📋 SFX-2025-002</span>
+                                    <span class="status-badge status-pending" id="status-SFX-2025-002">⏳ En attente</span>
+                                </div>
+                                <div class="problem-region">📍 Sfax - Merkez Ville</div>
+                            </div>
+                            <span class="priority-badge" style="background: #f59e0b;">MOYEN</span>
+                        </div>
+                        <p class="problem-desc">
+                            <strong>Occurrences:</strong> 15 signalements<br>
+                            Distribution d'eau irrégulière, 2-3 jours par semaine seulement
+                        </p>
+                        <div class="ai-solution">
+                            <strong>💡 Solution Suggérée par IA:</strong>
+                            Coordination avec SONEDE - Vérifier les canalisations vétustes. 
+                            Action immédiate: Augmenter les heures de distribution. 
+                            Long terme: Rénovation du réseau (Budget: 120,000 TND).
+                        </div>
+                        
+                        <!-- ACTION BUTTONS FOR OFFICIAL -->
+                        <div class="problem-actions">
+                            <button class="action-btn btn-seen" onclick="updateStatus('SFX-2025-002', 'seen')">
+                                👁️ Marquer comme vu
+                            </button>
+                            <button class="action-btn btn-progress" onclick="updateStatus('SFX-2025-002', 'progress')">
+                                🔧 En cours
+                            </button>
+                            <button class="action-btn btn-resolved" onclick="updateStatus('SFX-2025-002', 'resolved')">
+                                ✅ Résolu
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- PROBLEM 3 -->
+                    <div class="problem-card priority-low" data-tracking="SOU-2025-003">
+                        <div class="problem-header">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                                    <div class="problem-title">Routes endommagées</div>
+                                    <span class="tracking-badge">📋 SOU-2025-003</span>
+                                    <span class="status-badge status-pending" id="status-SOU-2025-003">⏳ En attente</span>
+                                </div>
+                                <div class="problem-region">📍 Sousse - Zone Industrielle</div>
+                            </div>
+                            <span class="priority-badge" style="background: #10b981;">FAIBLE</span>
+                        </div>
+                        <p class="problem-desc">
+                            <strong>Occurrences:</strong> 8 signalements<br>
+                            Nids-de-poule sur l'avenue principale, ralentissant le trafic
+                        </p>
+                        <div class="ai-solution">
+                            <strong>💡 Solution Suggérée par IA:</strong>
+                            Travaux de réfection routière. Coût: 35,000 TND. 
+                            Planifier pendant période creuse (été). Durée: 2 semaines.
+                        </div>
+                        
+                        <!-- ACTION BUTTONS FOR OFFICIAL -->
+                        <div class="problem-actions">
+                            <button class="action-btn btn-seen" onclick="updateStatus('SOU-2025-003', 'seen')">
+                                👁️ Marquer comme vu
+                            </button>
+                            <button class="action-btn btn-progress" onclick="updateStatus('SOU-2025-003', 'progress')">
+                                🔧 En cours
+                            </button>
+                            <button class="action-btn btn-resolved" onclick="updateStatus('SOU-2025-003', 'resolved')">
+                                ✅ Résolu
+                            </button>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+    
+    <script>
+        // SHOW INTERFACE BASED ON ROLE
+        function showInterface(role) {
+            document.getElementById('citizen-interface').classList.remove('active');
+            document.getElementById('official-interface').classList.remove('active');
+            
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            if (role === 'citizen') {
+                document.getElementById('citizen-interface').classList.add('active');
+                event.target.closest('.role-btn').classList.add('active');
+            } else if (role === 'official') {
+                document.getElementById('official-interface').classList.add('active');
+                event.target.closest('.role-btn').classList.add('active');
+                startTypingAnimation();
+            }
+        }
+        
+        // TYPING ANIMATION FOR AI
+        function startTypingAnimation() {
+            const text = "Bonjour! J'ai analysé tous les signalements reçus aujourd'hui. Voici un résumé des problèmes les plus critiques nécessitant votre attention immédiate.";
+            const textElement = document.getElementById('ai-text');
+            const typingIndicator = document.getElementById('typing');
+            let index = 0;
+            
+            textElement.textContent = '';
+            typingIndicator.style.display = 'inline-flex';
+            
+            const typeInterval = setInterval(() => {
+                if (index < text.length) {
+                    textElement.textContent += text.charAt(index);
+                    index++;
+                } else {
+                    clearInterval(typeInterval);
+                    typingIndicator.style.display = 'none';
+                }
+            }, 30);
+        }
+        
+        // FORM SUBMISSION
+        document.getElementById('citizenForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Success animation
+            const btn = this.querySelector('.btn-submit');
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Envoyé!';
+            btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+            
+            setTimeout(() => {
+                alert('✅ Votre signalement a été envoyé avec succès!\n\nIl sera analysé par notre IA et transmis aux responsables concernés.');
+                this.reset();
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 1000);
+        });
+    </script>
+    
+</body>
+</html>
+
